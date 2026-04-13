@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Maths Platform</title>
+<style>
+:root {
+  --bg:#f7f8fb; --panel:#ffffff; --panel2:#f4f5f9; --text:#22324d; --muted:#666c7d;
+  --line:#d7dbe5; --brand:#9d2235; --brand2:#314d82; --focus:#9d2235; --good:#0b6b3a; --bad:#a61b1b;
+}
+body { margin:0; font-family:Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+* { box-sizing:border-box; } html { font-size:16px; }
+button,input,select,summary,textarea { font:inherit; }
+button:focus,input:focus,select:focus,summary:focus,textarea:focus { outline:3px solid var(--focus); outline-offset:2px; }
+header { background:linear-gradient(135deg,var(--brand),var(--brand2)); color:#fff; }
+.wrap { max-width:1320px; margin:0 auto; padding:18px; }
+h1,h2,h3,h4 { margin:0 0 10px; } p { margin:0 0 10px; }
+.small { color:var(--muted); font-size:.98rem; } header .small { color:#eef2ff; }
+button { border:none; border-radius:14px; background:var(--brand); color:#fff; padding:12px 15px; font-weight:700; cursor:pointer; }
+button.secondary { background:transparent; color:var(--text); border:2px solid var(--line); }
+select,input[type="date"],input[type="text"],input[type="password"],input[type="color"],textarea { width:100%; padding:12px; border-radius:14px; border:2px solid var(--line); background:var(--panel); color:var(--text); }
+textarea { min-height:160px; resize:vertical; }
+.layout { display:grid; grid-template-columns:320px 1fr; gap:18px; align-items:start; }
+.grid2,.grid3,.grid4 { display:grid; gap:12px; }
+.grid2 { grid-template-columns:1fr 1fr; } .grid3 { grid-template-columns:repeat(3,1fr); } .grid4 { grid-template-columns:repeat(4,1fr); }
+@media (max-width:980px) { .layout,.grid2,.grid3,.grid4 { grid-template-columns:1fr !important; } }
+.card,.panel { background:var(--panel); border:1px solid var(--line); border-radius:22px; padding:18px; }
+.hero { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:22px; padding:18px; margin-top:14px; }
+.avatar { width:48px; height:48px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; font-weight:800; background:var(--panel2); border:1px solid var(--line); }
+.chips { display:flex; flex-wrap:wrap; gap:8px; } .chip { border:1px solid var(--line); background:var(--panel2); border-radius:999px; padding:8px 12px; font-weight:700; }
+.day-box,.question,.notice,.kpi { border:1px solid var(--line); border-radius:16px; padding:14px; background:var(--panel2); }
+.progressbar { height:18px; background:var(--panel2); border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+.progressfill { height:100%; width:0; background:linear-gradient(90deg,var(--brand),var(--brand2)); }
+.mark-box { margin-top:8px; font-weight:700; } .correct { color:var(--good); } .incorrect { color:var(--bad); }
+.hidden { display:none !important; }
+.table { width:100%; border-collapse:collapse; }
+.table th,.table td { border:1px solid var(--line); padding:10px; text-align:left; vertical-align:top; }
+.badge { display:inline-block; padding:6px 10px; border-radius:999px; background:var(--panel2); border:1px solid var(--line); font-size:.9rem; }
+.tabbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.brand-preview { padding:18px; border-radius:18px; border:1px solid var(--line); background:linear-gradient(135deg,var(--brand),var(--brand2)); color:#fff; }
+.brand-logo { max-height:54px; max-width:120px; display:block; margin-bottom:10px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      <img id="headerLogo" class="brand-logo hidden" alt="School logo">
+      <div>
+        <h1 id="headerSchoolName">Ulverstone Secondary College Maths Platform</h1>
+        <p id="headerTagline">Head of Department controls curriculum, branding, users, and exports.</p>
+      </div>
+    </div>
+    <div class="grid3 hero">
+      <div><strong>HoD controls</strong><br><span class="small">Branding, curriculum upload, publishing</span></div>
+      <div><strong>Teacher controls</strong><br><span class="small">View students and class progress</span></div>
+      <div><strong>Student access</strong><br><span class="small">Locked to assigned year level</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="landingView" class="card">
+    <div class="grid3">
+      <div class="panel">
+        <h2>Head of Department login</h2>
+        <p class="small">Only this role can upload curriculum and change branding.</p>
+        <label for="hodUser">Username</label>
+        <input id="hodUser" type="text" value="hod">
+        <label for="hodPass" style="display:block;margin-top:10px;">Password</label>
+        <input id="hodPass" type="password" value="HOD2026!">
+        <button id="hodLoginBtn" style="margin-top:12px;">Open HoD dashboard</button>
+      </div>
+      <div class="panel">
+        <h2>Teacher login</h2>
+        <p class="small">Teachers can monitor the published platform only.</p>
+        <label for="teacherUser">Username</label>
+        <input id="teacherUser" type="text" value="teacher">
+        <label for="teacherPass" style="display:block;margin-top:10px;">Password</label>
+        <input id="teacherPass" type="password" value="Teacher2026!">
+        <button id="teacherLoginBtn" style="margin-top:12px;">Open teacher dashboard</button>
+      </div>
+      <div class="panel">
+        <h2>Student login</h2>
+        <p class="small">Students only see the grade allocated by staff.</p>
+        <label for="studentUser">Username</label>
+        <input id="studentUser" type="text" placeholder="student username">
+        <label for="studentPass" style="display:block;margin-top:10px;">Password</label>
+        <input id="studentPass" type="password" placeholder="student password">
+        <button id="studentLoginBtn" style="margin-top:12px;">Open student portal</button>
+      </div>
+    </div>
+    <div id="landingMessage" class="notice" style="margin-top:12px;"></div>
+  </section>
+
+  <section id="hodView" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h2>Head of Department dashboard</h2>
+          <p class="small">School setup, curriculum upload, user management, and data exports.</p>
+        </div>
+        <button id="hodLogoutBtn" class="secondary">Log out</button>
+      </div>
+
+      <div class="tabbar" style="margin-top:14px;">
+        <button id="tabBrandingBtn">Branding</button>
+        <button id="tabCurriculumBtn">Curriculum</button>
+        <button id="tabUsersBtn">Users</button>
+        <button id="tabExportsBtn">Exports</button>
+      </div>
+
+      <div id="hodBrandingTab">
+        <div class="grid2">
+          <div class="panel">
+            <h3>School branding</h3>
+            <label for="schoolNameInput">School name</label>
+            <input id="schoolNameInput" type="text" placeholder="School name">
+            <label for="taglineInput" style="display:block;margin-top:10px;">Tagline</label>
+            <input id="taglineInput" type="text" placeholder="Optional tagline">
+            <label for="logoUpload" style="display:block;margin-top:10px;">School logo</label>
+            <input id="logoUpload" type="file" accept="image/*">
+            <div class="grid2" style="margin-top:10px;">
+              <div><label for="primaryColorInput">Primary colour</label><input id="primaryColorInput" type="color" value="#9d2235"></div>
+              <div><label for="secondaryColorInput">Secondary colour</label><input id="secondaryColorInput" type="color" value="#314d82"></div>
+            </div>
+            <button id="saveBrandingBtn" style="margin-top:12px;">Save branding</button>
+            <div id="brandingMessage" class="notice" style="margin-top:12px;"></div>
+          </div>
+          <div class="panel">
+            <h3>Brand preview</h3>
+            <div class="brand-preview">
+              <img id="previewLogo" class="brand-logo hidden" alt="Preview logo">
+              <h3 id="previewSchoolName">Ulverstone Secondary College Maths Platform</h3>
+              <p id="previewTagline">Head of Department controls curriculum, branding, users, and exports.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="hodCurriculumTab" class="hidden">
+        <div class="grid2">
+          <div class="panel">
+            <h3>Curriculum upload</h3>
+            <p class="small">Paste CSV with columns: Grade,Term,Week,Topic</p>
+            <textarea id="curriculumCsvInput">Grade,Term,Week,Topic
+Grade 7,Term 1,Week 1,Number Theory
+Grade 7,Term 1,Week 2,Number Theory
+Grade 7,Term 1,Week 3,Number Theory
+Grade 7,Term 1,Week 4,Fractions, Decimals and Percentages</textarea>
+            <div class="grid2" style="margin-top:12px;">
+              <button id="applyCurriculumBtn">Apply curriculum</button>
+              <button id="resetCurriculumBtn" class="secondary">Reset default curriculum</button>
+            </div>
+            <div id="curriculumMessage" class="notice" style="margin-top:12px;"></div>
+          </div>
+          <div class="panel">
+            <h3>How it works</h3>
+            <p>Only the Head of Department can update the published scope and sequence.</p>
+            <p>Use one line per week. Example:</p>
+            <pre style="white-space:pre-wrap;">Grade 8,Term 2,Week 5,Linear Relationships</pre>
+            <p>After applying, the student platform updates instantly.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="hodUsersTab" class="hidden">
+        <div class="grid3">
+          <div class="panel">
+            <h3>Create teacher</h3>
+            <label for="newTeacherName">Teacher name</label>
+            <input id="newTeacherName" type="text">
+            <label for="newTeacherUsername" style="display:block;margin-top:10px;">Username</label>
+            <input id="newTeacherUsername" type="text">
+            <label for="newTeacherPassword" style="display:block;margin-top:10px;">Password</label>
+            <input id="newTeacherPassword" type="password">
+            <label for="newTeacherClasses" style="display:block;margin-top:10px;">Classes</label>
+            <input id="newTeacherClasses" type="text" placeholder="7A, 7B">
+            <button id="createTeacherBtn" style="margin-top:12px;">Create teacher</button>
+            <div id="teacherCreateMessage" class="notice" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Create student</h3>
+            <label for="newStudentName">Student name</label>
+            <input id="newStudentName" type="text">
+            <label for="newStudentUsername" style="display:block;margin-top:10px;">Username</label>
+            <input id="newStudentUsername" type="text">
+            <label for="newStudentPassword" style="display:block;margin-top:10px;">Password</label>
+            <input id="newStudentPassword" type="password">
+            <label for="newStudentGrade" style="display:block;margin-top:10px;">Assigned grade</label>
+            <select id="newStudentGrade"></select>
+            <label for="newStudentClass" style="display:block;margin-top:10px;">Class</label>
+            <input id="newStudentClass" type="text" placeholder="7A">
+            <button id="createStudentBtn" style="margin-top:12px;">Create student</button>
+            <div id="studentCreateMessage" class="notice" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Role rules</h3>
+            <div class="badge">HoD only uploads curriculum</div>
+            <div class="badge">HoD only updates branding</div>
+            <div class="badge">Teachers monitor only</div>
+            <div class="badge">Students locked to grade</div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3>Teachers</h3>
+          <table class="table"><thead><tr><th>Name</th><th>Username</th><th>Classes</th><th>Action</th></tr></thead><tbody id="teacherTableBody"></tbody></table>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3>Students</h3>
+          <table class="table"><thead><tr><th>Name</th><th>Username</th><th>Grade</th><th>Class</th><th>Action</th></tr></thead><tbody id="studentTableBody"></tbody></table>
+        </div>
+      </div>
+
+      <div id="hodExportsTab" class="hidden">
+        <div class="grid3">
+          <div class="panel">
+            <h3>Export students</h3>
+            <p class="small">CSV of all student accounts and assigned grades.</p>
+            <button id="exportStudentsBtn">Download student CSV</button>
+          </div>
+          <div class="panel">
+            <h3>Export teachers</h3>
+            <p class="small">CSV of teacher accounts and class lists.</p>
+            <button id="exportTeachersBtn">Download teacher CSV</button>
+          </div>
+          <div class="panel">
+            <h3>Export progress</h3>
+            <p class="small">CSV of saved student homework progress for PLT review.</p>
+            <button id="exportProgressBtn">Download progress CSV</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="teacherView" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h2 id="teacherTitle">Teacher dashboard</h2>
+          <p class="small">View students and progress for your assigned classes.</p>
+        </div>
+        <button id="teacherLogoutBtn" class="secondary">Log out</button>
+      </div>
+      <div class="panel" style="margin-top:14px;">
+        <h3>Your classes</h3>
+        <div id="teacherClassesBox" class="chips"></div>
+      </div>
+      <div class="panel" style="margin-top:14px;">
+        <h3>Students in your classes</h3>
+        <table class="table"><thead><tr><th>Name</th><th>Username</th><th>Grade</th><th>Class</th></tr></thead><tbody id="teacherStudentBody"></tbody></table>
+      </div>
+      <div class="panel" style="margin-top:14px;">
+        <h3>Progress snapshot</h3>
+        <table class="table"><thead><tr><th>Student</th><th>Class</th><th>Set</th><th>Answered</th><th>Correct</th></tr></thead><tbody id="teacherProgressBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="studentView" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h2 id="studentPortalTitle">Student portal</h2>
+          <p id="studentPortalSubtitle" class="small"></p>
+        </div>
+        <button id="studentLogoutBtn" class="secondary">Log out</button>
+      </div>
+
+      <div class="layout" style="margin-top:14px;">
+        <aside class="card">
+          <div><h3>Assigned grade</h3><p class="small">Locked to the student account.</p></div>
+          <div class="panel"><div id="lockedGradeBox" class="badge"></div></div>
+          <div class="panel">
+            <h3>Study date</h3>
+            <label for="studyDate">Choose a date</label>
+            <input id="studyDate" type="date" max="2026-04-13" value="2026-04-13">
+          </div>
+          <div class="panel">
+            <div class="grid2">
+              <button id="printBtn" type="button">Print</button>
+              <button id="resetBtn" class="secondary" type="button">Reset progress</button>
+            </div>
+          </div>
+        </aside>
+
+        <section class="card">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <div class="avatar" id="avatarBox" aria-hidden="true">7</div>
+            <div><h2 id="gradeTitle"></h2><p id="gradeSummary" class="small"></p></div>
+          </div>
+          <div class="chips" id="gradeChips"></div>
+
+          <div class="grid4" style="margin-top:14px">
+            <div class="kpi"><strong>Answered</strong><div id="answeredKpi">0</div></div>
+            <div class="kpi"><strong>Correct</strong><div id="correctKpi">0</div></div>
+            <div class="kpi"><strong>Score</strong><div id="scoreKpi">0%</div></div>
+            <div class="kpi"><strong>Progress</strong><div id="progressKpi">0 / 10</div></div>
+          </div>
+          <div class="progressbar" style="margin-top:10px"><div id="progressFill" class="progressfill"></div></div>
+
+          <div class="grid3" style="margin-top:14px">
+            <div><label for="termSelect">Term</label><select id="termSelect"></select></div>
+            <div><label for="weekSelect">Week</label><select id="weekSelect"></select></div>
+            <div><label for="daySelect">Day</label><select id="daySelect"></select></div>
+          </div>
+
+          <div class="grid4" style="margin-top:14px">
+            <button id="overviewBtn" type="button">Overview</button>
+            <button id="homeworkBtn" type="button">Homework</button>
+            <button id="supportBtn" type="button">Differentiation</button>
+            <button id="extensionBtn" class="secondary" type="button">Extension</button>
+          </div>
+          <div class="grid2" style="margin-top:12px">
+            <button id="lessonBtn" type="button">Lesson</button>
+            <button id="weekPlanBtn" class="secondary" type="button">Week plan</button>
+          </div>
+          <div class="grid2" style="margin-top:12px">
+            <button id="packBtn" class="secondary" type="button">Print homework pack</button>
+            <button id="printTodayBtn" class="secondary" type="button">Print current page</button>
+          </div>
+
+          <div id="dateNotice" class="notice" style="margin-top:12px;"></div>
+          <div id="activity" style="margin-top:14px;"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const DEFAULT_SCOPE = {"Grade 7": {"summary": "Aligned to Year 7 mathematics.", "terms": {"Term 1": [["Week 1", "Number Theory"], ["Week 2", "Number Theory"], ["Week 3", "Number Theory"], ["Week 4", "Fractions, Decimals and Percentages"], ["Week 5", "Fractions, Decimals and Percentages"], ["Week 6", "Fractions, Decimals and Percentages"], ["Week 7", "Fractions, Decimals and Percentages"], ["Week 8", "Fractions, Decimals and Percentages"], ["Week 9", "Fractions, Decimals and Percentages"], ["Week 10", "Fractions, Decimals and Percentages"]], "Term 2": [["Week 1", "Positive and Negative Numbers"], ["Week 2", "Positive and Negative Numbers"], ["Week 3", "Positive and Negative Numbers"], ["Week 4", "Measurement"], ["Week 5", "Measurement"], ["Week 6", "Measurement"], ["Week 7", "Ratios"], ["Week 8", "Ratios"], ["Week 9", "Ratios"], ["Week 10", "Consolidation"]], "Term 3": [["Week 1", "Geometry and Space"], ["Week 2", "Geometry and Space"], ["Week 3", "Geometry and Space"], ["Week 4", "Geometry and Space"], ["Week 5", "Patterns and Algebra"], ["Week 6", "Patterns and Algebra"], ["Week 7", "Patterns and Algebra"], ["Week 8", "Linear Equations"], ["Week 9", "Linear Equations"], ["Week 10", "Linear Equations"]], "Term 4": [["Week 1", "Probability and Data"], ["Week 2", "Probability and Data"], ["Week 3", "Probability and Data"], ["Week 4", "Probability and Data"], ["Week 5", "Probability and Data"], ["Week 6", "Probability and Data"], ["Week 7", "Probability and Data"], ["Week 8", "Probability and Data"], ["Week 9", "Probability and Data"], ["Week 10", "Probability and Data"]]}}, "Grade 8": {"summary": "Aligned to Year 8 mathematics.", "terms": {"Term 1": [["Week 1", "Integers"], ["Week 2", "Integers"], ["Week 3", "Integers"], ["Week 4", "Fractions and Decimals"], ["Week 5", "Fractions and Decimals"], ["Week 6", "Fractions and Decimals"], ["Week 7", "Fractions and Decimals"], ["Week 8", "Percentage"], ["Week 9", "Percentage"], ["Week 10", "Percentage"]], "Term 2": [["Week 1", "Index Laws"], ["Week 2", "Index Laws"], ["Week 3", "Index Laws"], ["Week 4", "Intro Algebra"], ["Week 5", "Linear Relationships"], ["Week 6", "Linear Relationships"], ["Week 7", "Linear Relationships"], ["Week 8", "Statistics"], ["Week 9", "Statistics"], ["Week 10", "Statistics"]], "Term 3": [["Week 1", "Measurement"], ["Week 2", "Measurement"], ["Week 3", "Measurement"], ["Week 4", "Measurement"], ["Week 5", "Measurement"], ["Week 6", "Pythagoras"], ["Week 7", "Pythagoras"], ["Week 8", "Pythagoras"], ["Week 9", "Pythagoras"], ["Week 10", "Pythagoras"]], "Term 4": [["Week 1", "Rates and Ratios"], ["Week 2", "Rates and Ratios"], ["Week 3", "Rates and Ratios"], ["Week 4", "Probability"], ["Week 5", "Probability"], ["Week 6", "Probability"], ["Week 7", "Probability"], ["Week 8", "Space"], ["Week 9", "Space"], ["Week 10", "Space"]]}}, "Grade 9": {"summary": "Aligned to Year 9 mathematics.", "terms": {"Term 1": [["Week 1", "Surface Area and Volume"], ["Week 2", "Surface Area and Volume"], ["Week 3", "Surface Area and Volume"], ["Week 4", "Surface Area and Volume"], ["Week 5", "Linear Relationships"], ["Week 6", "Linear Relationships"], ["Week 7", "Linear Relationships"], ["Week 8", "Linear Relationships"], ["Week 9", "Linear Relationships"], ["Week 10", "Consolidation"]], "Term 2": [["Week 1", "Pythagoras and Trigonometry"], ["Week 2", "Pythagoras and Trigonometry"], ["Week 3", "Pythagoras and Trigonometry"], ["Week 4", "Pythagoras and Trigonometry"], ["Week 5", "Pythagoras and Trigonometry"], ["Week 6", "Pythagoras and Trigonometry"], ["Week 7", "Exponent Laws and Scientific Notation"], ["Week 8", "Exponent Laws and Scientific Notation"], ["Week 9", "Exponent Laws and Scientific Notation"], ["Week 10", "Consolidation"]], "Term 3": [["Week 1", "Statistics"], ["Week 2", "Statistics"], ["Week 3", "Statistics"], ["Week 4", "Statistics"], ["Week 5", "Quadratic Relationships"], ["Week 6", "Quadratic Relationships"], ["Week 7", "Quadratic Relationships"], ["Week 8", "Quadratic Relationships"], ["Week 9", "Quadratic Relationships"], ["Week 10", "Quadratic Relationships"]], "Term 4": [["Week 1", "Probability"], ["Week 2", "Probability"], ["Week 3", "Probability"], ["Week 4", "Probability"], ["Week 5", "Similarity and Geometric Construction"], ["Week 6", "Similarity and Geometric Construction"], ["Week 7", "Similarity and Geometric Construction"], ["Week 8", "Similarity and Geometric Construction"], ["Week 9", "Review"], ["Week 10", "Review"]]}}, "Grade 10": {"summary": "Aligned to Year 10 mathematics.", "terms": {"Term 1": [["Week 1", "Surface Area and Volume"], ["Week 2", "Surface Area and Volume"], ["Week 3", "Surface Area and Volume"], ["Week 4", "Surface Area and Volume"], ["Week 5", "Surface Area and Volume"], ["Week 6", "Linear Relationships"], ["Week 7", "Linear Relationships"], ["Week 8", "Linear Relationships"], ["Week 9", "Linear Relationships"], ["Week 10", "Linear Relationships"]], "Term 2": [["Week 1", "Quadratic Relationships"], ["Week 2", "Quadratic Relationships"], ["Week 3", "Quadratic Relationships"], ["Week 4", "Quadratic Relationships"], ["Week 5", "Quadratic Relationships"], ["Week 6", "Pythagoras and Trigonometry"], ["Week 7", "Pythagoras and Trigonometry"], ["Week 8", "Pythagoras and Trigonometry"], ["Week 9", "Pythagoras and Trigonometry"], ["Week 10", "Pythagoras and Trigonometry"]], "Term 3": [["Week 1", "Exponential Relationships"], ["Week 2", "Exponential Relationships"], ["Week 3", "Exponential Relationships"], ["Week 4", "Exponential Relationships"], ["Week 5", "Exponential Relationships"], ["Week 6", "Statistics"], ["Week 7", "Statistics"], ["Week 8", "Statistics"], ["Week 9", "Statistics"], ["Week 10", "Statistics"]], "Term 4": [["Week 1", "Probability"], ["Week 2", "Probability"], ["Week 3", "Probability"], ["Week 4", "Probability"], ["Week 5", "Probability"], ["Week 6", "Geometric Theorems and Finance"], ["Week 7", "Geometric Theorems and Finance"], ["Week 8", "Geometric Theorems and Finance"], ["Week 9", "Geometric Theorems and Finance"], ["Week 10", "Geometric Theorems and Finance"]]}}};
+const QUESTION_BANK = {"Number Theory": [["List the factors of 24.", "1,2,3,4,6,8,12,24", "Use factor pairs."], ["Is 29 prime or composite?", "prime", "Test divisibility."], ["Write the first 5 multiples of 7.", "7,14,21,28,35", "Keep adding 7."], ["Find the HCF of 12 and 18.", "6", "List common factors."], ["Find the LCM of 4 and 6.", "12", "List multiples."], ["Write 36 as prime factors.", "2x2x3x3", "Divide by primes."], ["Is 51 divisible by 3?", "yes", "Add digits."], ["What square number comes after 49?", "64", "8 squared."], ["Name one factor of 45 greater than 5.", "9", "Other answers can work."], ["Find the HCF of 16 and 24.", "8", "List common factors."]], "Fractions, Decimals and Percentages": [["Convert 3/4 to a decimal.", "0.75", "Divide 3 by 4."], ["Convert 0.6 to a fraction in simplest form.", "3/5", "Write over 10 and simplify."], ["Write 25% as a decimal.", "0.25", "Divide by 100."], ["Order from smallest to largest: 0.4, 3/10, 45%.", "3/10,0.4,45%", "Convert all to decimals."], ["Find 1/2 of 18.", "9", "Divide by 2."], ["Convert 1.25 to a percentage.", "125%", "Multiply by 100."], ["Which is larger: 2/3 or 0.6?", "2/3", "Convert 2/3 to decimal."], ["Find 10% of 90.", "9", "Divide by 10."], ["Add 0.4 + 1.2.", "1.6", "Line up decimals."], ["Write 75% as a fraction in simplest form.", "3/4", "75/100 simplifies."]], "Integers": [["Calculate -3 + 7.", "4", "Use a number line."], ["Calculate 5 - 9.", "-4", "Count back."], ["Calculate -4 - 6.", "-10", "Move left."], ["Calculate -3 \u00d7 5.", "-15", "Negative \u00d7 positive."], ["Calculate -24 \u00f7 6.", "-4", "Negative \u00f7 positive."], ["Which is greater: -2 or -5?", "-2", "Closer to zero."], ["Find |-8|.", "8", "Distance from zero."], ["Calculate -7 + -2.", "-9", "Add negatives."], ["Calculate 12 + (-15).", "-3", "Subtract 15 from 12."], ["Calculate -6 \u00d7 -4.", "24", "Negative \u00d7 negative."]], "Positive and Negative Numbers": [["Calculate -3 + 7.", "4", "Use a number line."], ["Calculate 5 - 9.", "-4", "Count back."], ["Calculate -4 - 6.", "-10", "Move left."], ["Calculate -3 \u00d7 5.", "-15", "Negative \u00d7 positive."], ["Calculate -24 \u00f7 6.", "-4", "Negative \u00f7 positive."], ["Which is greater: -2 or -5?", "-2", "Closer to zero."], ["Find |-8|.", "8", "Distance from zero."], ["Calculate -7 + -2.", "-9", "Add negatives."], ["Calculate 12 + (-15).", "-3", "Subtract 15 from 12."], ["Calculate -6 \u00d7 -4.", "24", "Negative \u00d7 negative."]], "Measurement": [["Convert 2.5 m to cm.", "250", "Multiply by 100."], ["Find the perimeter of a rectangle with length 8 and width 3.", "22", "2l + 2w."], ["Find the area of a rectangle with length 9 and width 4.", "36", "l \u00d7 w."], ["Convert 750 mL to L.", "0.75", "1000 mL = 1 L."], ["Convert 3.2 kg to g.", "3200", "Multiply by 1000."], ["How many minutes are in 2.5 hours?", "150", "Multiply by 60."], ["A square has side 6. Find its perimeter.", "24", "Four equal sides."], ["A triangle has base 10 and height 4. Find area.", "20", "1/2 \u00d7 base \u00d7 height."], ["Convert 1.8 km to m.", "1800", "Multiply by 1000."], ["Find circumference of radius 5 using \u03c0\u22483.14.", "31.4", "2\u03c0r."]], "Ratios": [["Simplify the ratio 12:18.", "2:3", "Divide both by 6."], ["If the ratio of boys to girls is 3:2 and there are 15 boys, how many girls?", "10", "Scale the ratio."], ["Share $40 in the ratio 1:3.", "10and30", "There are 4 equal parts."], ["Write 4 red to 6 blue as a simplified ratio.", "2:3", "Divide by 2."], ["A car travels 180 km in 3 hours. What is the average speed?", "60km/h", "Distance \u00f7 time."], ["If 5 books cost $35, what is the unit price?", "7", "Divide by 5."], ["Which is bigger, 2:5 or 3:5?", "3:5", "Same second part."], ["If the scale is 1 cm : 5 km, what does 3 cm represent?", "15km", "Multiply by 5."], ["Simplify 20:50.", "2:5", "Divide by 10."], ["Write 1:4 as a comparison fraction.", "1/4", "First over second."]], "Rates and Ratios": [["Simplify the ratio 12:18.", "2:3", "Divide both by 6."], ["If the ratio of boys to girls is 3:2 and there are 15 boys, how many girls?", "10", "Scale the ratio."], ["Share $40 in the ratio 1:3.", "10and30", "There are 4 equal parts."], ["Write 4 red to 6 blue as a simplified ratio.", "2:3", "Divide by 2."], ["A car travels 180 km in 3 hours. What is the average speed?", "60km/h", "Distance \u00f7 time."], ["If 5 books cost $35, what is the unit price?", "7", "Divide by 5."], ["Which is bigger, 2:5 or 3:5?", "3:5", "Same second part."], ["If the scale is 1 cm : 5 km, what does 3 cm represent?", "15km", "Multiply by 5."], ["Simplify 20:50.", "2:5", "Divide by 10."], ["Write 1:4 as a comparison fraction.", "1/4", "First over second."]], "Geometry and Space": [["How many degrees are in a right angle?", "90", "Square corner."], ["What is the angle sum of a triangle?", "180", "Add the interior angles."], ["How many lines of symmetry does a square have?", "4", "Vertical, horizontal, diagonals."], ["How many faces does a cube have?", "6", "Count flat surfaces."], ["What transformation slides a shape?", "translation", "It moves without turning."], ["What transformation turns a shape around a point?", "rotation", "It spins."], ["What transformation flips a shape?", "reflection", "Mirror line."], ["What is the angle sum of a quadrilateral?", "360", "Two triangles."], ["How many vertices does a triangular prism have?", "6", "Count corners."], ["Name a 3D object with two circular faces.", "cylinder", "Like a can."]], "Patterns and Algebra": [["Simplify x + x + x.", "3x", "Count x terms."], ["If n = 4, find 2n + 3.", "11", "Substitute n."], ["Expand 3(a + 2).", "3a+6", "Multiply through."], ["Simplify 5y - 2y.", "3y", "Combine like terms."], ["Write an expression for three more than m.", "m+3", "Start with m."], ["Find the next term: 4, 7, 10, 13, ...", "16", "Add 3."], ["If p = 6, find p\u00b2.", "36", "Square 6."], ["Simplify 2a + 3a + a.", "6a", "Add coefficients."], ["Write a rule for 2, 5, 8, 11, ...", "add3", "Look at the difference."], ["Substitute x = 3 into 4x - 1.", "11", "Multiply first."]], "Linear Equations": [["Solve x + 5 = 12.", "7", "Subtract 5."], ["Solve 2x = 14.", "7", "Divide by 2."], ["Solve 3x + 1 = 10.", "3", "Subtract 1 then divide."], ["If y = 2x + 1, find y when x = 4.", "9", "Substitute x."], ["Find the gradient in y = 5x - 2.", "5", "Coefficient of x."], ["Does (2,5) lie on y = 2x + 1?", "yes", "Substitute x=2."], ["Solve x - 8 = -1.", "7", "Add 8."], ["Find y when x = 0 in y = 3x + 4.", "4", "Substitute x=0."], ["Solve 4x = 36.", "9", "Divide by 4."], ["What is the y-intercept in y = -2x + 6?", "6", "Constant term."]], "Linear Relationships": [["Solve x + 5 = 12.", "7", "Subtract 5."], ["Solve 2x = 14.", "7", "Divide by 2."], ["Solve 3x + 1 = 10.", "3", "Subtract 1 then divide."], ["If y = 2x + 1, find y when x = 4.", "9", "Substitute x."], ["Find the gradient in y = 5x - 2.", "5", "Coefficient of x."], ["Does (2,5) lie on y = 2x + 1?", "yes", "Substitute x=2."], ["Solve x - 8 = -1.", "7", "Add 8."], ["Find y when x = 0 in y = 3x + 4.", "4", "Substitute x=0."], ["Solve 4x = 36.", "9", "Divide by 4."], ["What is the y-intercept in y = -2x + 6?", "6", "Constant term."]], "Index Laws": [["Simplify 2^3 \u00d7 2^2.", "32", "Add powers."], ["Simplify 5^4 \u00f7 5^2.", "25", "Subtract powers."], ["Write 3^2 as a number.", "9", "Square 3."], ["What is 10^3?", "1000", "Ten multiplied three times."], ["What is 4^0?", "1", "Any non-zero number to power 0."], ["Write 81 as a power of 3.", "3^4", "3\u00d73\u00d73\u00d73."], ["Simplify 3a^2 \u00d7 2a.", "6a^3", "Multiply coefficients, add powers."], ["Simplify 6^1.", "6", "Power of 1."], ["Simplify 2^4 \u00f7 2^1.", "8", "Subtract exponents."], ["Which grows faster: linear or exponential?", "exponential", "It multiplies."]], "Intro Algebra": [["Simplify x + x + 2x.", "4x", "Combine like terms."], ["If n = 5, find 3n + 2.", "17", "Substitute n."], ["Expand 2(a + 4).", "2a+8", "Multiply through."], ["Simplify 8y - 3y.", "5y", "Combine like terms."], ["Write an expression for 4 less than m.", "m-4", "Start with m."], ["Find the next term: 6, 11, 16, 21, ...", "26", "Add 5."], ["If p = 7, find p\u00b2.", "49", "Square 7."], ["Simplify 3a + 2a + a.", "6a", "Add coefficients."], ["Substitute x = 4 into 5x - 2.", "18", "Multiply first."], ["Write a rule for 1, 4, 7, 10, ...", "add3", "Difference is 3."]], "Pythagoras": [["Find the hypotenuse when sides are 3 and 4.", "5", "Use a\u00b2+b\u00b2=c\u00b2."], ["Find the hypotenuse when sides are 6 and 8.", "10", "Common triple."], ["Find the missing side if c=13 and one side is 5.", "12", "Rearrange formula."], ["Write Pythagoras' theorem.", "a^2+b^2=c^2", "c is the hypotenuse."], ["True or false: Pythagoras works in every triangle.", "false", "Only right-angled triangles."], ["What type of triangle does Pythagoras apply to?", "rightangled", "90-degree triangle."], ["Find the hypotenuse when sides are 5 and 12.", "13", "Common triple."], ["If c=10 and one side is 6, find the other side.", "8", "Rearrange formula."], ["What letter usually stands for the hypotenuse?", "c", "In a\u00b2+b\u00b2=c\u00b2."], ["Does the longest side face the right angle?", "yes", "That is the hypotenuse."]], "Surface Area and Volume": [["Find the volume of a cube with side 4 cm.", "64", "Side cubed."], ["Find the volume of a rectangular prism 3\u00d75\u00d72.", "30", "Multiply dimensions."], ["Find the surface area of a cube with side 3 cm.", "54", "6 \u00d7 side\u00b2."], ["Find the area of a circular face with radius 2 cm using \u03c0\u22483.14.", "12.56", "\u03c0r\u00b2."], ["What unit is used for volume?", "cubicunits", "Think cm\u00b3."], ["What unit is used for area?", "squareunits", "Think cm\u00b2."], ["A cylinder has radius 3 cm and height 5 cm. Find volume with \u03c0\u22483.14.", "141.3", "\u03c0r\u00b2h."], ["A cube has volume 125 cm\u00b3. Find the side length.", "5", "Cube root."], ["Find the volume of a prism with base area 12 cm\u00b2 and height 7 cm.", "84", "Base area \u00d7 height."], ["Which grows faster as size increases: area or volume?", "volume", "Three dimensions."]], "Pythagoras and Trigonometry": [["Find the hypotenuse when sides are 3 and 4.", "5", "Use a\u00b2+b\u00b2=c\u00b2."], ["Find the hypotenuse when sides are 6 and 8.", "10", "Common triple."], ["Find the missing side if c=13 and one side is 5.", "12", "Rearrange formula."], ["Write Pythagoras' theorem.", "a^2+b^2=c^2", "c is the hypotenuse."], ["SOH stands for what ratio?", "sin=opposite/hypotenuse", "Sine ratio."], ["CAH stands for what ratio?", "cos=adjacent/hypotenuse", "Cosine ratio."], ["TOA stands for what ratio?", "tan=opposite/adjacent", "Tangent ratio."], ["If opposite=3 and hypotenuse=5, what is sin \u03b8?", "3/5", "Use SOH."], ["If adjacent=4 and hypotenuse=5, what is cos \u03b8?", "4/5", "Use CAH."], ["True or false: Pythagoras works in every triangle.", "false", "Only right-angled triangles."]], "Exponent Laws and Scientific Notation": [["Simplify 2^3 \u00d7 2^2.", "32", "Add powers."], ["Simplify 5^4 \u00f7 5^2.", "25", "Subtract powers."], ["Write 3^2 as a number.", "9", "Square 3."], ["What is 10^3?", "1000", "Ten multiplied three times."], ["What is 4^0?", "1", "Any non-zero number to power 0."], ["Write 81 as a power of 3.", "3^4", "3\u00d73\u00d73\u00d73."], ["Write 0.00045 in scientific notation.", "4.5x10^-4", "Move decimal 4 places."], ["Write 3.2\u00d710^5 as an ordinary number.", "320000", "Move decimal 5 places right."], ["Which grows faster: linear or exponential?", "exponential", "It multiplies."], ["Simplify 3a^2 \u00d7 2a.", "6a^3", "Multiply coefficients, add powers."]], "Exponential Relationships": [["Simplify 2^3 \u00d7 2^2.", "32", "Add powers."], ["Simplify 5^4 \u00f7 5^2.", "25", "Subtract powers."], ["Write 3^2 as a number.", "9", "Square 3."], ["What is 10^3?", "1000", "Ten multiplied three times."], ["What is 4^0?", "1", "Any non-zero number to power 0."], ["Write 81 as a power of 3.", "3^4", "3\u00d73\u00d73\u00d73."], ["Write 0.00045 in scientific notation.", "4.5x10^-4", "Move decimal 4 places."], ["Write 3.2\u00d710^5 as an ordinary number.", "320000", "Move decimal 5 places right."], ["Which grows faster: linear or exponential?", "exponential", "It multiplies."], ["Simplify 3a^2 \u00d7 2a.", "6a^3", "Multiply coefficients, add powers."]], "Statistics": [["Find the mean of 5, 7, 9, 11.", "8", "Add and divide by 4."], ["Find the median of 1, 2, 7, 8.", "4.5", "Average middle two."], ["What does a scatter plot show?", "relationshipbetweentwovariables", "Think paired data."], ["What is an outlier?", "avaluefarfromtheotherdata", "It does not fit the pattern."], ["If data are spread out, is the range large or small?", "large", "Range measures spread."], ["What is the mode of 4, 4, 5, 7, 7, 7?", "7", "Most frequent value."], ["What correlation means both variables increase together?", "positivecorrelation", "Trend up."], ["What graph is useful for grouped continuous data?", "histogram", "Bars touch."], ["Find the range of 12, 17, 20, 28.", "16", "Largest minus smallest."], ["What does the median represent?", "middlevalue", "It splits ordered data."]], "Quadratic Relationships": [["Expand (x + 2)(x + 3).", "x^2+5x+6", "Use FOIL."], ["What is the highest power in a quadratic expression?", "2", "Quadratic means squared."], ["Factor x^2 + 5x + 6.", "(x+2)(x+3)", "Multiply to 6, add to 5."], ["Solve x^2 = 49.", "x=7orx=-7", "Take square roots."], ["Find x^2 + 3x when x = 2.", "10", "Substitute x."], ["What shape is the graph of a quadratic?", "parabola", "It curves."], ["Factor x^2 + 7x + 12.", "(x+3)(x+4)", "Multiply to 12, add to 7."], ["Solve x^2 - 16 = 0.", "x=4orx=-4", "Square root both sides."], ["What is the coefficient of x^2 in 3x^2 + 2x - 1?", "3", "Squared term coefficient."], ["Expand (x - 4)(x + 1).", "x^2-3x-4", "Multiply each pair."]], "Probability": [["What is the probability of heads on a fair coin?", "1/2", "Two equal outcomes."], ["A bag has 3 red and 2 blue counters. What is P(blue)?", "2/5", "Blue over total."], ["List all outcomes for tossing two coins.", "HH,HT,TH,TT", "List systematically."], ["What is P(two heads) when tossing two coins?", "1/4", "One success out of four."], ["What is P(at least one head) when tossing two coins?", "3/4", "Only TT fails."], ["What is P(even number) on a fair die?", "1/2", "3 even outcomes out of 6."], ["What is P(1 or 6) on a fair die?", "1/3", "2 outcomes out of 6."], ["If an event cannot happen, what is its probability?", "0", "Impossible event."], ["Relative frequency approaches probability over many trials: true or false?", "true", "Long-run frequency."], ["What diagram is useful for compound events?", "treediagram", "Use branches."]], "Similarity and Geometric Construction": [["How many degrees are in a right angle?", "90", "Square corner."], ["What is the angle sum of a triangle?", "180", "Add interior angles."], ["If similar triangles have scale factor 2 and one side is 5 cm, what is the matching side?", "10", "Multiply by scale factor."], ["What transformation makes a shape bigger or smaller by a scale factor?", "enlargement", "It changes size but keeps shape."], ["How many lines of symmetry does a square have?", "4", "Vertical, horizontal, diagonals."], ["What transformation turns a shape around a point?", "rotation", "It spins."], ["What transformation slides a shape?", "translation", "It moves without turning."], ["What is preserved in similar shapes: angle size or side length?", "anglesize", "Sides change in same ratio."], ["What tool is often used for geometric constructions?", "compass", "And a ruler."], ["A map scale is 1:1000. What does 2 cm on the map represent?", "2000cm", "Scale up by 1000."]], "Space": [["How many degrees are in a right angle?", "90", "Square corner."], ["What is the angle sum of a triangle?", "180", "Add interior angles."], ["How many lines of symmetry does a square have?", "4", "Vertical, horizontal, diagonals."], ["How many faces does a cube have?", "6", "Count flat surfaces."], ["What transformation slides a shape?", "translation", "It moves without turning."], ["What transformation turns a shape around a point?", "rotation", "It spins."], ["What transformation flips a shape?", "reflection", "Mirror line."], ["What is the angle sum of a quadrilateral?", "360", "Two triangles."], ["How many vertices does a triangular prism have?", "6", "Count corners."], ["Name a 3D object with two circular faces.", "cylinder", "Like a can."]], "Geometric Theorems and Finance": [["How many degrees are in a straight line?", "180", "Straight angle."], ["What is the sum of angles in a triangle?", "180", "Always."], ["If GST is 10%, what is the GST on $50?", "5", "10% of 50."], ["What is 10% of 120?", "12", "Divide by 10."], ["If an item costs $80 and is discounted by 25%, what is the discount?", "20", "25% of 80."], ["If an item costs $80 and is discounted by 25%, what is the sale price?", "60", "Subtract discount."], ["What does APR stand for in finance?", "annualpercentagerate", "Loan term."], ["If you save $10 per week for 12 weeks, how much do you save?", "120", "10 \u00d7 12."], ["If one vertically opposite angle is 65\u00b0, what is the other?", "65", "They are equal."], ["What type of angles add to 180\u00b0?", "supplementary", "Straight line pair."]], "Consolidation": [["Find 25% of 80.", "20", "Quarter of 80."], ["Solve x + 9 = 15.", "6", "Subtract 9."], ["What is the probability of heads on a fair coin?", "1/2", "Two equal outcomes."], ["Find the mean of 2, 4, 6.", "4", "Add and divide by 3."], ["Convert 3/4 to a decimal.", "0.75", "Divide numerator by denominator."], ["Find the perimeter of a square with side 5.", "20", "Four equal sides."], ["Simplify 2^3 \u00d7 2^2.", "32", "Add powers."], ["Find the HCF of 12 and 18.", "6", "List common factors."], ["Expand (x + 1)(x + 2).", "x^2+3x+2", "Use FOIL."], ["What is the angle sum of a triangle?", "180", "Add interior angles."]], "Review": [["Find 10% of 90.", "9", "Divide by 10."], ["Solve x - 3 = 8.", "11", "Add 3."], ["What is the probability of rolling an even number on a die?", "1/2", "3 out of 6."], ["Find the median of 1, 3, 5.", "3", "Middle value."], ["Convert 1/2 to a decimal.", "0.5", "Divide 1 by 2."], ["Find the area of a rectangle with length 8 and width 3.", "24", "Length \u00d7 width."], ["Simplify 5^2.", "25", "Square 5."], ["Find one prime number between 10 and 20.", "11", "Other correct answers exist."], ["Factor x^2 + 5x + 6.", "(x+2)(x+3)", "Multiply to 6, add to 5."], ["What is the angle sum of a quadrilateral?", "360", "Two triangles."]]};
+let PLATFORM = null;
+let currentGrade = 'Grade 7';
+let currentMode = 'overview';
+let currentStudentUsername = null;
+let currentTeacher = null;
+
+function keyBrand() { return 'school_branding_v2'; }
+function keyScope() { return 'school_scope_v2'; }
+function keyHod() { return 'hod_accounts_v2'; }
+function keyTeachers() { return 'teacher_accounts_v2'; }
+function keyStudents() { return 'student_accounts_v2'; }
+function keyProgress() { return 'student_progress_v2'; }
+
+function seedDefaults() {
+  if(!localStorage.getItem(keyHod())) localStorage.setItem(keyHod(), JSON.stringify([{username:'hod',password:'HOD2026!'}]));
+  if(!localStorage.getItem(keyTeachers())) localStorage.setItem(keyTeachers(), JSON.stringify([{name:'Default Teacher',username:'teacher',password:'Teacher2026!',classes:'7A,8A'}]));
+  if(!localStorage.getItem(keyStudents())) localStorage.setItem(keyStudents(), JSON.stringify([]));
+  if(!localStorage.getItem(keyProgress())) localStorage.setItem(keyProgress(), JSON.stringify({}));
+  if(!localStorage.getItem(keyBrand())) {
+    localStorage.setItem(keyBrand(), JSON.stringify({
+      schoolName:'Ulverstone Secondary College Maths Platform',
+      tagline:'Head of Department controls curriculum, branding, users, and exports.',
+      primary:'#9d2235',
+      secondary:'#314d82',
+      logo:''
+    }));
+  }
+  if(!localStorage.getItem(keyScope())) localStorage.setItem(keyScope(), JSON.stringify(DEFAULT_SCOPE));
+}
+
+function getJson(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch(e) { return fallback; }
+}
+function setJson(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+
+function buildPlatformFromScope(scopeObj) {
+  const platform = {};
+  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+  Object.keys(scopeObj).forEach(grade => {
+    platform[grade] = { summary: scopeObj[grade].summary || ('Aligned to ' + grade), terms: {} };
+    Object.keys(scopeObj[grade].terms).forEach(term => {
+      platform[grade].terms[term] = {};
+      scopeObj[grade].terms[term].forEach(item => {
+        const week = item[0], topic = item[1];
+        platform[grade].terms[term][week] = {};
+        days.forEach(day => {
+          platform[grade].terms[term][week][day] = {
+            theme: topic,
+            focus: {
+              Monday:'Daily review and worked example',
+              Tuesday:'Guided practice',
+              Wednesday:'Independent practice set A',
+              Thursday:'Independent practice set B',
+              Friday:'Mixed review and exit ticket'
+            }[day],
+            learning_intention: 'We are learning to apply ' + topic.toLowerCase() + ' concepts.',
+            questions: (QUESTION_BANK[topic] || QUESTION_BANK['Statistics']).map(x => ({q:x[0], a:x[1], h:x[2]})),
+            access: 'Scaffolded support for ' + topic.toLowerCase(),
+            core: 'Core homework for ' + topic.toLowerCase(),
+            extend: 'Extension reasoning for ' + topic.toLowerCase(),
+            exit_ticket: 'One quick check on ' + topic.toLowerCase() + '.'
+          };
+        });
+      });
+    });
+  });
+  return platform;
+}
+
+function loadPlatform() {
+  PLATFORM = buildPlatformFromScope(getJson(keyScope(), DEFAULT_SCOPE));
+}
+
+function normText(txt) {
+  return (txt || '').toString().trim().toLowerCase()
+    .replace(/cm³|cm²|cm|mm|km|ml|kg|hours|hour|minutes|minute|degrees|°/g,'')
+    .replace(/[$,\s]/g,'')
+    .replace(/×/g,'x')
+    .trim();
+}
+
+function showView(id) {
+  ['landingView','hodView','teacherView','studentView'].forEach(v => document.getElementById(v).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function applyBranding() {
+  const b = getJson(keyBrand(), {});
+  document.documentElement.style.setProperty('--brand', b.primary || '#9d2235');
+  document.documentElement.style.setProperty('--brand2', b.secondary || '#314d82');
+  document.getElementById('headerSchoolName').textContent = b.schoolName || 'School Maths Platform';
+  document.getElementById('headerTagline').textContent = b.tagline || '';
+  document.getElementById('previewSchoolName').textContent = b.schoolName || 'School Maths Platform';
+  document.getElementById('previewTagline').textContent = b.tagline || '';
+  document.getElementById('schoolNameInput').value = b.schoolName || '';
+  document.getElementById('taglineInput').value = b.tagline || '';
+  document.getElementById('primaryColorInput').value = b.primary || '#9d2235';
+  document.getElementById('secondaryColorInput').value = b.secondary || '#314d82';
+  const headerLogo = document.getElementById('headerLogo');
+  const previewLogo = document.getElementById('previewLogo');
+  if(b.logo) {
+    headerLogo.src = b.logo; headerLogo.classList.remove('hidden');
+    previewLogo.src = b.logo; previewLogo.classList.remove('hidden');
+  } else {
+    headerLogo.classList.add('hidden');
+    previewLogo.classList.add('hidden');
+  }
+}
+
+function renderHodTables() {
+  const teacherBody = document.getElementById('teacherTableBody');
+  const studentBody = document.getElementById('studentTableBody');
+  const teachers = getJson(keyTeachers(), []);
+  const students = getJson(keyStudents(), []);
+  teacherBody.innerHTML = teachers.length ? teachers.map((t,i)=>`<tr><td>${t.name}</td><td>${t.username}</td><td>${t.classes||''}</td><td><button class="secondary deleteTeacherBtn" data-index="${i}">Delete</button></td></tr>`).join('') : '<tr><td colspan="4">No teachers yet.</td></tr>';
+  studentBody.innerHTML = students.length ? students.map((s,i)=>`<tr><td>${s.name}</td><td>${s.username}</td><td>${s.grade}</td><td>${s.className||''}</td><td><button class="secondary deleteStudentBtn" data-index="${i}">Delete</button></td></tr>`).join('') : '<tr><td colspan="5">No students yet.</td></tr>';
+  document.querySelectorAll('.deleteTeacherBtn').forEach(btn=>btn.addEventListener('click', function(){
+    const arr = getJson(keyTeachers(), []); arr.splice(Number(this.dataset.index),1); setJson(keyTeachers(), arr); renderHodTables();
+  }));
+  document.querySelectorAll('.deleteStudentBtn').forEach(btn=>btn.addEventListener('click', function(){
+    const arr = getJson(keyStudents(), []); arr.splice(Number(this.dataset.index),1); setJson(keyStudents(), arr); renderHodTables();
+  }));
+}
+
+function populateGradeOptions() {
+  document.getElementById('newStudentGrade').innerHTML = Object.keys(PLATFORM).map(g=>`<option value="${g}">${g}</option>`).join('');
+}
+
+function activateHodTab(name) {
+  document.getElementById('hodBrandingTab').classList.toggle('hidden', name !== 'branding');
+  document.getElementById('hodCurriculumTab').classList.toggle('hidden', name !== 'curriculum');
+  document.getElementById('hodUsersTab').classList.toggle('hidden', name !== 'users');
+  document.getElementById('hodExportsTab').classList.toggle('hidden', name !== 'exports');
+}
+
+function csvTemplate() {
+  return 'Grade,Term,Week,Topic\nGrade 7,Term 1,Week 1,Number Theory\nGrade 7,Term 1,Week 2,Number Theory\nGrade 7,Term 1,Week 3,Number Theory';
+}
+
+function parseCsvScope(text) {
+  const lines = text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(lines.length < 2) throw new Error('Need a header row and at least one data row.');
+  const out = {};
+  Object.keys(DEFAULT_SCOPE).forEach(g => out[g] = { summary: DEFAULT_SCOPE[g].summary, terms: {'Term 1':[], 'Term 2':[], 'Term 3':[], 'Term 4':[]} });
+  for(let i=1;i<lines.length;i++) {
+    const parts = lines[i].split(',');
+    if(parts.length < 4) continue;
+    const grade = parts[0].trim();
+    const term = parts[1].trim();
+    const week = parts[2].trim();
+    const topic = parts.slice(3).join(',').trim();
+    if(!out[grade]) out[grade] = { summary: 'Aligned to ' + grade, terms: {'Term 1':[], 'Term 2':[], 'Term 3':[], 'Term 4':[]} };
+    if(!out[grade].terms[term]) out[grade].terms[term] = [];
+    out[grade].terms[term].push([week, topic]);
+  }
+  return out;
+}
+
+function downloadCsv(filename, rows) {
+  const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function currentPath() {
+  return currentStudentUsername + '|' + currentGrade + '|' + document.getElementById('termSelect').value + '|' + document.getElementById('weekSelect').value + '|' + document.getElementById('daySelect').value;
+}
+
+function getProgress() { return getJson(keyProgress(), {}); }
+function saveProgress(v) { setJson(keyProgress(), v); }
+
+function populateSelectors() {
+  const termSel = document.getElementById('termSelect');
+  const daySel = document.getElementById('daySelect');
+  termSel.innerHTML = Object.keys(PLATFORM[currentGrade].terms).map(t => `<option value="${t}">${t}</option>`).join('');
+  termSel.value = 'Term 1';
+  updateWeeks();
+  daySel.innerHTML = ['Monday','Tuesday','Wednesday','Thursday','Friday'].map(d => `<option value="${d}">${d}</option>`).join('');
+  daySel.value = 'Monday';
+}
+function updateWeeks() {
+  const term = document.getElementById('termSelect').value;
+  document.getElementById('weekSelect').innerHTML = Object.keys(PLATFORM[currentGrade].terms[term]).map(w => `<option value="${w}">${w}</option>`).join('');
+  document.getElementById('weekSelect').value = 'Week 1';
+}
+function currentSession() {
+  return PLATFORM[currentGrade].terms[document.getElementById('termSelect').value][document.getElementById('weekSelect').value][document.getElementById('daySelect').value];
+}
+function updateDateNotice() {
+  document.getElementById('dateNotice').textContent = `Selected date: ${document.getElementById('studyDate').value}. Current set: ${document.getElementById('termSelect').value}, ${document.getElementById('weekSelect').value}, ${document.getElementById('daySelect').value}.`;
+}
+function refreshKpis() {
+  const rec = getProgress()[currentPath()] || {answers: {}, checked: 0};
+  const answered = Object.values(rec.answers || {}).filter(v => (v || '').trim() !== '').length;
+  document.getElementById('answeredKpi').textContent = answered;
+  document.getElementById('correctKpi').textContent = rec.checked || 0;
+  document.getElementById('scoreKpi').textContent = Math.round(((rec.checked || 0)/10)*100) + '%';
+  document.getElementById('progressKpi').textContent = answered + ' / 10';
+  document.getElementById('progressFill').style.width = (answered * 10) + '%';
+}
+function initStudentPortal(student) {
+  currentStudentUsername = student.username;
+  currentGrade = student.grade;
+  document.getElementById('studentPortalTitle').textContent = student.name + "'s maths portal";
+  document.getElementById('studentPortalSubtitle').textContent = 'Assigned to ' + student.grade + (student.className ? (' | ' + student.className) : '');
+  document.getElementById('lockedGradeBox').textContent = student.grade;
+  document.getElementById('gradeTitle').textContent = student.grade;
+  document.getElementById('gradeSummary').textContent = PLATFORM[student.grade].summary;
+  document.getElementById('avatarBox').textContent = student.grade.replace('Grade ','');
+  document.getElementById('gradeChips').innerHTML = `<span class="chip">${student.grade}</span><span class="chip">40 weeks</span><span class="chip">5 days</span><span class="chip">10 questions</span>`;
+  populateSelectors();
+  renderCurrentMode();
+  updateDateNotice();
+  refreshKpis();
+  showView('studentView');
+}
+
+function renderOverview() {
+  const s = currentSession();
+  document.getElementById('activity').innerHTML = `<div class="grid2"><div class="panel"><h3>Homework structure</h3><p><strong>Theme:</strong> ${s.theme}</p><p><strong>Focus:</strong> ${s.focus}</p><p><strong>Learning intention:</strong> ${s.learning_intention}</p></div><div class="panel"><h3>Difficulty pathways</h3><p><strong>Access:</strong> ${s.access}</p><p><strong>Core:</strong> ${s.core}</p><p><strong>Extend:</strong> ${s.extend}</p></div></div>`;
+}
+function renderSupport() {
+  const s = currentSession();
+  let html = `<div class="panel"><h3>Differentiation</h3><p class="small">Support tasks for students needing a lower-entry access point.</p><div class="day-box"><p><strong>Theme:</strong> ${s.theme}</p><p><strong>Access pathway:</strong> ${s.access}</p><ol>`;
+  s.questions.slice(0,5).forEach((q, i) => html += `<li><strong>Simpler task ${i+1}:</strong> ${q.q}</li>`);
+  html += `</ol><p><strong>Teacher / parent prompt:</strong> Use worked examples, chunk the task, and have the student explain one step at a time.</p></div></div>`;
+  document.getElementById('activity').innerHTML = html;
+}
+function renderExtension() {
+  const s = currentSession();
+  let html = `<div class="panel"><h3>Extension</h3><p class="small">Challenge tasks for students ready to extend their thinking.</p><div class="day-box"><p><strong>Theme:</strong> ${s.theme}</p><p><strong>Extension pathway:</strong> ${s.extend}</p><ol>`;
+  s.questions.slice(5,10).forEach((q, i) => html += `<li><strong>Challenge ${i+1}:</strong> ${q.q} <em>Now justify your answer with working.</em></li>`);
+  html += `</ol><p><strong>Stretch move:</strong> Write your own similar problem and solve it.</p></div></div>`;
+  document.getElementById('activity').innerHTML = html;
+}
+function renderLesson() {
+  const s = currentSession();
+  document.getElementById('activity').innerHTML = `<div class="panel"><h3>Lesson view</h3><div class="day-box"><p><strong>Theme:</strong> ${s.theme}</p><p><strong>Focus:</strong> ${s.focus}</p><p><strong>Learning intention:</strong> ${s.learning_intention}</p><p><strong>Access:</strong> ${s.access}</p><p><strong>Core:</strong> ${s.core}</p><p><strong>Extend:</strong> ${s.extend}</p><p><strong>Exit ticket:</strong> ${s.exit_ticket}</p></div></div>`;
+}
+function renderWeekPlan() {
+  const term = document.getElementById('termSelect').value;
+  const week = document.getElementById('weekSelect').value;
+  let html = `<div class="panel"><h3>Weekly homework plan</h3><p class="small">Simple view of the full selected week.</p>`;
+  ['Monday','Tuesday','Wednesday','Thursday','Friday'].forEach(day => {
+    const s = PLATFORM[currentGrade].terms[term][week][day];
+    html += `<div class="question"><strong>${day}</strong><p><strong>Theme:</strong> ${s.theme}</p><p><strong>Focus:</strong> ${s.focus}</p><p><strong>Learning intention:</strong> ${s.learning_intention}</p><p><strong>Homework path:</strong> ${s.core}</p></div>`;
+  });
+  html += `</div>`;
+  document.getElementById('activity').innerHTML = html;
+}
+function renderQuestions() {
+  const s = currentSession();
+  const rec = getProgress()[currentPath()] || {answers: {}, checked: 0};
+  let qhtml = `<div class="panel"><h3>10 daily maths questions</h3><p class="small">Questions vary by week and day. Your answers save in this browser.</p>`;
+  s.questions.forEach((q, i) => {
+    const saved = rec.answers && rec.answers[i] ? rec.answers[i] : '';
+    qhtml += `<div class="question"><strong>Question ${i+1}</strong><p>${q.q}</p><p class="small"><strong>Hint:</strong> ${q.h}</p><div class="answer-row"><label for="q${i}">Your answer</label><input type="text" id="q${i}" value="${String(saved).replace(/"/g,'&quot;')}"></div><details><summary>Show model answer</summary><p>${q.a}</p></details><div id="mark${i}" class="mark-box"></div></div>`;
+  });
+  qhtml += `<div class="panel" style="margin-top:12px"><div class="grid3"><button id="saveAnswersBtn" type="button">Save answers</button><button id="checkAnswersBtn" type="button">Check answers</button><button id="clearAnswersBtn" class="secondary" type="button">Clear this set</button></div><div style="margin-top:10px"><span id="scoreBox" class="small"></span></div></div></div>`;
+  document.getElementById('activity').innerHTML = qhtml;
+
+  document.getElementById('saveAnswersBtn').addEventListener('click', function() {
+    const st = getProgress(); const rec2 = st[currentPath()] || {answers: {}, checked: 0};
+    s.questions.forEach((q, i) => rec2.answers[i] = document.getElementById('q'+i).value);
+    st[currentPath()] = rec2; saveProgress(st); refreshKpis(); document.getElementById('scoreBox').textContent = 'Answers saved.';
+  });
+  document.getElementById('clearAnswersBtn').addEventListener('click', function() {
+    const st = getProgress(); delete st[currentPath()]; saveProgress(st); renderQuestions(); refreshKpis();
+  });
+  document.getElementById('checkAnswersBtn').addEventListener('click', function() {
+    const st = getProgress(); const rec2 = st[currentPath()] || {answers: {}, checked: 0}; let total = 0;
+    s.questions.forEach((q, i) => {
+      const userVal = normText(document.getElementById('q'+i).value);
+      rec2.answers[i] = document.getElementById('q'+i).value;
+      const correctVal = normText(q.a);
+      const box = document.getElementById('mark'+i);
+      if (userVal && (correctVal === userVal || correctVal.includes(userVal) || userVal.includes(correctVal))) {
+        total += 1; box.textContent = 'Looks right.'; box.className = 'mark-box correct';
+      } else {
+        box.textContent = 'Not matched yet. Check the model answer.'; box.className = 'mark-box incorrect';
+      }
+    });
+    rec2.checked = total; st[currentPath()] = rec2; saveProgress(st); document.getElementById('scoreBox').textContent = 'Score: ' + total + ' / 10'; refreshKpis();
+  });
+}
+function renderCurrentMode() {
+  if (currentMode === 'overview') renderOverview();
+  if (currentMode === 'lesson') renderLesson();
+  if (currentMode === 'homework') renderQuestions();
+  if (currentMode === 'support') renderSupport();
+  if (currentMode === 'extension') renderExtension();
+  if (currentMode === 'weekplan') renderWeekPlan();
+  refreshKpis();
+}
+
+function renderTeacherDashboard(teacher) {
+  currentTeacher = teacher;
+  document.getElementById('teacherTitle').textContent = teacher.name + "'s dashboard";
+  document.getElementById('teacherClassesBox').innerHTML = (teacher.classes || '').split(',').map(x=>x.trim()).filter(Boolean).map(c=>`<span class="chip">${c}</span>`).join('') || '<span class="chip">No classes set</span>';
+  const classes = (teacher.classes || '').split(',').map(x=>x.trim()).filter(Boolean);
+  const students = getJson(keyStudents(), []).filter(s => !classes.length || classes.includes(s.className));
+  document.getElementById('teacherStudentBody').innerHTML = students.length ? students.map(s=>`<tr><td>${s.name}</td><td>${s.username}</td><td>${s.grade}</td><td>${s.className||''}</td></tr>`).join('') : '<tr><td colspan="4">No students in your classes.</td></tr>';
+  const progress = getProgress();
+  const rows = [];
+  students.forEach(s => {
+    Object.keys(progress).forEach(k => {
+      if(k.startsWith(s.username + '|')) {
+        const rec = progress[k];
+        rows.push(`<tr><td>${s.name}</td><td>${s.className||''}</td><td>${k.split('|').slice(2).join(' | ')}</td><td>${Object.values(rec.answers||{}).filter(v => (v||'').trim() !== '').length}</td><td>${rec.checked || 0}</td></tr>`);
+      }
+    });
+  });
+  document.getElementById('teacherProgressBody').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="5">No progress yet.</td></tr>';
+}
+
+function printHomeworkPack() {
+  const s = currentSession();
+  const win = window.open('', '_blank');
+  const html = `<html><head><title>Homework Pack</title><style>body{font-family:Arial;padding:24px;line-height:1.5}h1,h2{margin:0 0 10px}.box{border:1px solid #000;padding:14px;margin:12px 0}</style></head><body><h1>${currentGrade} Homework Pack</h1><h2>${document.getElementById('termSelect').value} • ${document.getElementById('weekSelect').value} • ${document.getElementById('daySelect').value}</h2><p><strong>Theme:</strong> ${s.theme}</p>${s.questions.map((q, i) => `<div class="box"><strong>Question ${i+1}</strong><p>${q.q}</p><div style="height:90px;border:1px solid #000"></div></div>`).join('')}</body></html>`;
+  win.document.write(html); win.document.close();
+}
+
+seedDefaults();
+loadPlatform();
+applyBranding();
+populateGradeOptions();
+activateHodTab('branding');
+
+document.getElementById('tabBrandingBtn').addEventListener('click', ()=>activateHodTab('branding'));
+document.getElementById('tabCurriculumBtn').addEventListener('click', ()=>activateHodTab('curriculum'));
+document.getElementById('tabUsersBtn').addEventListener('click', ()=>{ activateHodTab('users'); renderHodTables(); });
+document.getElementById('tabExportsBtn').addEventListener('click', ()=>activateHodTab('exports'));
+
+document.getElementById('hodLoginBtn').addEventListener('click', function() {
+  const u = document.getElementById('hodUser').value.trim();
+  const p = document.getElementById('hodPass').value.trim();
+  const ok = getJson(keyHod(), []).some(a => a.username === u && a.password === p);
+  document.getElementById('landingMessage').textContent = ok ? '' : 'Head of Department login not recognised.';
+  if(!ok) return;
+  renderHodTables();
+  showView('hodView');
+});
+document.getElementById('teacherLoginBtn').addEventListener('click', function() {
+  const u = document.getElementById('teacherUser').value.trim();
+  const p = document.getElementById('teacherPass').value.trim();
+  const teacher = getJson(keyTeachers(), []).find(t => t.username === u && t.password === p);
+  document.getElementById('landingMessage').textContent = teacher ? '' : 'Teacher login not recognised.';
+  if(!teacher) return;
+  renderTeacherDashboard(teacher);
+  showView('teacherView');
+});
+document.getElementById('studentLoginBtn').addEventListener('click', function() {
+  const u = document.getElementById('studentUser').value.trim();
+  const p = document.getElementById('studentPass').value.trim();
+  const student = getJson(keyStudents(), []).find(s => s.username === u && s.password === p);
+  document.getElementById('landingMessage').textContent = student ? '' : 'Student login not recognised.';
+  if(!student) return;
+  initStudentPortal(student);
+});
+
+document.getElementById('hodLogoutBtn').addEventListener('click', ()=>showView('landingView'));
+document.getElementById('teacherLogoutBtn').addEventListener('click', ()=>showView('landingView'));
+document.getElementById('studentLogoutBtn').addEventListener('click', ()=>{ currentStudentUsername = null; showView('landingView'); });
+
+document.getElementById('saveBrandingBtn').addEventListener('click', function() {
+  const readerDone = () => {
+    setJson(keyBrand(), {
+      schoolName: document.getElementById('schoolNameInput').value.trim() || 'School Maths Platform',
+      tagline: document.getElementById('taglineInput').value.trim(),
+      primary: document.getElementById('primaryColorInput').value,
+      secondary: document.getElementById('secondaryColorInput').value,
+      logo: document.getElementById('previewLogo').src && !document.getElementById('previewLogo').classList.contains('hidden') ? document.getElementById('previewLogo').src : ''
+    });
+    applyBranding();
+    document.getElementById('brandingMessage').textContent = 'Branding saved.';
+  };
+  const file = document.getElementById('logoUpload').files[0];
+  if(file) {
+    const r = new FileReader();
+    r.onload = function(e) {
+      document.getElementById('previewLogo').src = e.target.result;
+      document.getElementById('previewLogo').classList.remove('hidden');
+      readerDone();
+    };
+    r.readAsDataURL(file);
+  } else {
+    readerDone();
+  }
+});
+
+document.getElementById('schoolNameInput').addEventListener('input', e => document.getElementById('previewSchoolName').textContent = e.target.value || 'School Maths Platform');
+document.getElementById('taglineInput').addEventListener('input', e => document.getElementById('previewTagline').textContent = e.target.value || '');
+document.getElementById('primaryColorInput').addEventListener('input', e => document.documentElement.style.setProperty('--brand', e.target.value));
+document.getElementById('secondaryColorInput').addEventListener('input', e => document.documentElement.style.setProperty('--brand2', e.target.value));
+document.getElementById('logoUpload').addEventListener('change', function() {
+  const file = this.files[0];
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    document.getElementById('previewLogo').src = e.target.result;
+    document.getElementById('previewLogo').classList.remove('hidden');
+  };
+  r.readAsDataURL(file);
+});
+
+document.getElementById('applyCurriculumBtn').addEventListener('click', function() {
+  try {
+    const parsed = parseCsvScope(document.getElementById('curriculumCsvInput').value);
+    setJson(keyScope(), parsed);
+    loadPlatform();
+    populateGradeOptions();
+    document.getElementById('curriculumMessage').textContent = 'Curriculum applied successfully.';
+  } catch(err) {
+    document.getElementById('curriculumMessage').textContent = 'Could not apply curriculum: ' + err.message;
+  }
+});
+document.getElementById('resetCurriculumBtn').addEventListener('click', function() {
+  setJson(keyScope(), DEFAULT_SCOPE);
+  loadPlatform();
+  populateGradeOptions();
+  document.getElementById('curriculumCsvInput').value = csvTemplate();
+  document.getElementById('curriculumMessage').textContent = 'Default curriculum restored.';
+});
+
+document.getElementById('createTeacherBtn').addEventListener('click', function() {
+  const name = document.getElementById('newTeacherName').value.trim();
+  const username = document.getElementById('newTeacherUsername').value.trim();
+  const password = document.getElementById('newTeacherPassword').value.trim();
+  const classes = document.getElementById('newTeacherClasses').value.trim();
+  const msg = document.getElementById('teacherCreateMessage');
+  if(!name || !username || !password) { msg.textContent = 'Please fill in every teacher field.'; return; }
+  const teachers = getJson(keyTeachers(), []);
+  if(teachers.some(t => t.username.toLowerCase() === username.toLowerCase())) { msg.textContent = 'Teacher username already exists.'; return; }
+  teachers.push({name, username, password, classes});
+  setJson(keyTeachers(), teachers);
+  document.getElementById('newTeacherName').value = '';
+  document.getElementById('newTeacherUsername').value = '';
+  document.getElementById('newTeacherPassword').value = '';
+  document.getElementById('newTeacherClasses').value = '';
+  msg.textContent = 'Teacher created.';
+  renderHodTables();
+});
+document.getElementById('createStudentBtn').addEventListener('click', function() {
+  const name = document.getElementById('newStudentName').value.trim();
+  const username = document.getElementById('newStudentUsername').value.trim();
+  const password = document.getElementById('newStudentPassword').value.trim();
+  const grade = document.getElementById('newStudentGrade').value;
+  const className = document.getElementById('newStudentClass').value.trim();
+  const msg = document.getElementById('studentCreateMessage');
+  if(!name || !username || !password || !grade) { msg.textContent = 'Please fill in every student field.'; return; }
+  const students = getJson(keyStudents(), []);
+  if(students.some(s => s.username.toLowerCase() === username.toLowerCase())) { msg.textContent = 'Student username already exists.'; return; }
+  students.push({name, username, password, grade, className});
+  setJson(keyStudents(), students);
+  document.getElementById('newStudentName').value = '';
+  document.getElementById('newStudentUsername').value = '';
+  document.getElementById('newStudentPassword').value = '';
+  document.getElementById('newStudentClass').value = '';
+  msg.textContent = 'Student created.';
+  renderHodTables();
+});
+
+document.getElementById('exportStudentsBtn').addEventListener('click', function() {
+  const rows = [['Name','Username','Grade','Class']];
+  getJson(keyStudents(), []).forEach(s => rows.push([s.name, s.username, s.grade, s.className || '']));
+  downloadCsv('students.csv', rows);
+});
+document.getElementById('exportTeachersBtn').addEventListener('click', function() {
+  const rows = [['Name','Username','Classes']];
+  getJson(keyTeachers(), []).forEach(t => rows.push([t.name, t.username, t.classes || '']));
+  downloadCsv('teachers.csv', rows);
+});
+document.getElementById('exportProgressBtn').addEventListener('click', function() {
+  const rows = [['Username','Grade','Term','Week','Day','Answered','Correct']];
+  const progress = getProgress();
+  Object.keys(progress).forEach(k => {
+    const parts = k.split('|');
+    const rec = progress[k];
+    const answered = Object.values(rec.answers || {}).filter(v => (v || '').trim() !== '').length;
+    rows.push([parts[0], parts[1], parts[2], parts[3], parts[4], answered, rec.checked || 0]);
+  });
+  downloadCsv('progress.csv', rows);
+});
+
+document.getElementById('termSelect').addEventListener('change', () => { updateWeeks(); renderCurrentMode(); updateDateNotice(); });
+document.getElementById('weekSelect').addEventListener('change', () => { renderCurrentMode(); updateDateNotice(); });
+document.getElementById('daySelect').addEventListener('change', () => { renderCurrentMode(); updateDateNotice(); });
+document.getElementById('studyDate').addEventListener('change', function() { if (this.value > this.max) this.value = this.max; updateDateNotice(); });
+document.getElementById('overviewBtn').addEventListener('click', () => { currentMode = 'overview'; renderCurrentMode(); });
+document.getElementById('homeworkBtn').addEventListener('click', () => { currentMode = 'homework'; renderCurrentMode(); });
+document.getElementById('supportBtn').addEventListener('click', () => { currentMode = 'support'; renderCurrentMode(); });
+document.getElementById('extensionBtn').addEventListener('click', () => { currentMode = 'extension'; renderCurrentMode(); });
+document.getElementById('lessonBtn').addEventListener('click', () => { currentMode = 'lesson'; renderCurrentMode(); });
+document.getElementById('weekPlanBtn').addEventListener('click', () => { currentMode = 'weekplan'; renderCurrentMode(); });
+document.getElementById('packBtn').addEventListener('click', printHomeworkPack);
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+document.getElementById('printTodayBtn').addEventListener('click', () => window.print());
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(!currentStudentUsername) return;
+  const st = getProgress();
+  Object.keys(st).forEach(k => { if(k.startsWith(currentStudentUsername + '|')) delete st[k]; });
+  saveProgress(st);
+  refreshKpis();
+  renderCurrentMode();
+});
+
+showView('landingView');
+</script>
+</body>
+</html>
